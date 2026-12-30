@@ -204,6 +204,19 @@ public class EnableTwoFactorAuth extends AccountDocumentHandler {
             throw ServiceException.CANNOT_ENABLE_TWO_FACTOR_AUTH();
         }
 
+        // Adding an app method to an existing 2FA account requires its full session.
+        // needsAuth() is false, so validate the session explicitly.
+        if (account.isTwoFactorAuthEnabled()) {
+            AuthToken sessionToken = zsc.getAuthToken();
+            if (sessionToken == null) {
+                throw ServiceException.AUTH_REQUIRED();
+            }
+            Account sessionAccount = AuthProvider.validateAuthToken(prov, sessionToken, false);
+            if (!sessionAccount.getId().equalsIgnoreCase(account.getId())) {
+                throw AuthFailedServiceException.AUTH_FAILED("auth token doesn't match the named account");
+            }
+        }
+
         EnableTwoFactorAuthResponse response = new EnableTwoFactorAuthResponse();
         Element passwordEl = request.getOptionalElement(AccountConstants.E_PASSWORD);
         String password = null;
