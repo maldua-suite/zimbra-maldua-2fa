@@ -19,8 +19,10 @@
  */
 package com.btactic.twofactorauth.service.admin;
 
+import java.util.HashMap;
 import java.util.Map;
 
+import com.zimbra.common.account.ProvisioningConstants;
 import com.zimbra.common.service.ServiceException;
 import com.zimbra.common.soap.AccountConstants;
 import com.zimbra.common.soap.Element;
@@ -52,6 +54,8 @@ public class DisableTwoFactorAuth extends AdminDocumentHandler {
 
         Provisioning prov = Provisioning.getInstance();
         Account account = prov.get(acctSelector);
+        defendAgainstAccountHarvesting(account, acctSelector.getBy().toKeyAccountBy(), acctSelector.getKey(),
+                zsc, disabledAttrs(req.getMethod()));
 
         if (account == null) {
             throw AccountServiceException.NO_SUCH_ACCOUNT(acctSelector.getKey());
@@ -89,4 +93,20 @@ public class DisableTwoFactorAuth extends AdminDocumentHandler {
 
     }
 
+    /* Attributes that disabling a 2FA method may change. */
+    private static Map<String, Object> disabledAttrs(String method) {
+        Map<String, Object> attrs = new HashMap<String, Object>();
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthMethodEnabled, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthEnabled, ProvisioningConstants.FALSE);
+        attrs.put(Provisioning.A_zimbraPrefPrimaryTwoFactorAuthMethod, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthSecret, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthScratchCodes, "");
+        attrs.put(Provisioning.A_zimbraAppSpecificPassword, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorCodeForEmail, "");
+        if (AccountConstants.E_TWO_FACTOR_METHOD_EMAIL.equals(method)) {
+            attrs.put(Provisioning.A_zimbraPrefPasswordRecoveryAddress, "");
+            attrs.put(Provisioning.A_zimbraPrefPasswordRecoveryAddressStatus, "");
+        }
+        return attrs;
+    }
 }

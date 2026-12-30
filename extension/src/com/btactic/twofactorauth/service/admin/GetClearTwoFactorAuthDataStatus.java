@@ -26,6 +26,7 @@ import com.zimbra.common.soap.Element;
 import com.zimbra.cs.account.AccountServiceException;
 import com.zimbra.cs.account.Cos;
 import com.zimbra.cs.account.Provisioning;
+import com.zimbra.cs.account.accesscontrol.Rights.Admin;
 import com.zimbra.soap.JaxbUtil;
 import com.zimbra.soap.ZimbraSoapContext;
 import com.zimbra.soap.admin.message.GetClearTwoFactorAuthDataStatusRequest;
@@ -52,6 +53,7 @@ public class GetClearTwoFactorAuthDataStatus extends AdminDocumentHandler {
         if (cos == null) {
             throw AccountServiceException.NO_SUCH_COS(cosSelector.getKey());
         } else {
+            checkCosRight(zsc, cos, Admin.R_modifyCos);
             ClearTwoFactorAuthDataTask clearDataTask = ClearTwoFactorAuthDataTask.getInstance();
             ClearTwoFactorAuthDataTask.TaskStatus status = clearDataTask.getCosTaskStatus(cos.getId());
             resp.setStatus(status.toString());

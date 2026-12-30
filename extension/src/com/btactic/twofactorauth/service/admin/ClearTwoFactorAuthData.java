@@ -20,14 +20,17 @@
 package com.btactic.twofactorauth.service.admin;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 
+import com.zimbra.common.account.ProvisioningConstants;
 import com.zimbra.common.service.ServiceException;
 import com.zimbra.common.soap.Element;
 import com.zimbra.cs.account.Account;
 import com.zimbra.cs.account.AccountServiceException;
 import com.zimbra.cs.account.Cos;
 import com.zimbra.cs.account.Provisioning;
+import com.zimbra.cs.account.accesscontrol.Rights.Admin;
 import com.zimbra.soap.JaxbUtil;
 import com.zimbra.soap.ZimbraSoapContext;
 import com.zimbra.soap.admin.message.ClearTwoFactorAuthDataRequest;
@@ -57,6 +60,8 @@ public class ClearTwoFactorAuthData extends AdminDocumentHandler {
         }
         if (acctSelector != null) {
             Account account = prov.get(acctSelector);
+            defendAgainstAccountHarvesting(account, acctSelector.getBy().toKeyAccountBy(), acctSelector.getKey(),
+                    zsc, clearedAttrs());
             if (account == null) {
                 throw AccountServiceException.NO_SUCH_ACCOUNT(acctSelector.getKey());
             } else {
@@ -73,6 +78,7 @@ public class ClearTwoFactorAuthData extends AdminDocumentHandler {
             if (cos == null) {
                 throw AccountServiceException.NO_SUCH_COS(cosSelector.getKey());
             } else {
+                checkCosRight(zsc, cos, Admin.R_modifyCos);
                 if (lazy) {
                     cos.setTwoFactorAuthLastReset(new Date());
                 } else {
@@ -83,5 +89,16 @@ public class ClearTwoFactorAuthData extends AdminDocumentHandler {
             }
         }
         return zsc.jaxbToElement(resp);
+    }
+
+    /* Attributes changed by ClearTwoFactorAuthDataTask.clearAccount. */
+    private static Map<String, Object> clearedAttrs() {
+        Map<String, Object> attrs = new HashMap<String, Object>();
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthEnabled, ProvisioningConstants.FALSE);
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthSecret, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthScratchCodes, "");
+        attrs.put(Provisioning.A_zimbraAppSpecificPassword, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthTrustedDevices, "");
+        return attrs;
     }
 }
