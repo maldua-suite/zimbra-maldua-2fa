@@ -59,6 +59,28 @@ if(ZaSettings && ZaSettings.EnabledZimlet["com_btactic_twofactorauth_admin"]){
         }
     }
 
+    com_btactic_twofactorauth_admin.clearData = function () {
+        var controller = ZaApp.getInstance().getCurrentController();
+        var account = controller._currentObject;
+        if (!window.confirm(com_btactic_twofactorauth_admin.msg_clear_2fa_confirm)) {
+            return;
+        }
+        try {
+            var soapDoc = AjxSoapDoc.create("ClearTwoFactorAuthDataRequest", ZaZimbraAdmin.URN, null);
+            var soapAccount = soapDoc.set("account", account.id);
+            soapAccount.setAttribute("by", "id");
+            var params = {soapDoc: soapDoc};
+            var reqMgrParams = {
+                controller: controller,
+                busyMsg: com_btactic_twofactorauth_admin.lbl_clear_2fa_data
+            };
+            ZaRequestMgr.invoke(params, reqMgrParams);
+            ZaZimbraAdmin.prototype._refreshListener.call(ZaZimbraAdmin.getInstance());
+        } catch (e) {
+            controller._handleException(e);
+        }
+    }
+
     // Inspired from ZaModel.getBooleanChoices
     // TODO: Use translations instead of hardcoded strings
     ZaModel.getZetaTwoFactorAuthMethodChoices = function () {
@@ -294,6 +316,8 @@ if(ZaSettings && ZaSettings.EnabledZimlet["com_btactic_twofactorauth_admin"]){
                     {type:_SPACER_, colSpan:"*"},
                     {type: _DWT_ALERT_, containerCssStyle: "padding-bottom:0px", style: DwtAlert.INFO, iconVisible: true, content : com_btactic_twofactorauth_admin.zimbraTwoFactorAuthDisableWarning, colSpan : "*"},
                     {type:_SPACER_, colSpan:"*"},
+                    {type: _DWT_ALERT_, containerCssStyle: "padding-bottom:0px", style: DwtAlert.INFO, iconVisible: true, content : com_btactic_twofactorauth_admin.zimbraTwoFactorAuthClearDataInfo, colSpan : "*"},
+                    {type:_SPACER_, colSpan:"*"},
                     {type:_ZA_TOP_GROUPER_,
                         label:com_btactic_twofactorauth_admin.zimbraTwoFactorAuthTab,
                         items:[
@@ -309,7 +333,9 @@ if(ZaSettings && ZaSettings.EnabledZimlet["com_btactic_twofactorauth_admin"]){
                             {type:_SPACER_, colSpan:"1"}, {type: _DWT_BUTTON_, label: com_btactic_twofactorauth_admin.lbl_disable_email_2fa_method, autoPadding: false, onActivate: "com_btactic_twofactorauth_admin.disableMethod('email')", enableDisableChecks: [com_btactic_twofactorauth_ext.viewEmailButton],enableDisableChangeEventSources: ["zimbraTwoFactorAuthMethodEnabled"]},
                             {type:_SPACER_, colSpan:"*"},
                             {ref: "zimbraPrefPrimaryTwoFactorAuthMethod", type: _OSELECT1_, label: com_btactic_twofactorauth_admin.zimbraPrefPrimaryTwoFactorAuthMethod, msgName: com_btactic_twofactorauth_admin.zimbraPrefPrimaryTwoFactorAuthMethod},
-                            {ref: "zimbraTwoFactorCodeLifetimeForEmail", type: _SUPER_LIFETIME_, txtBoxLabel: com_btactic_twofactorauth_admin.zimbraTwoFactorCodeLifetimeForEmail, msgName: com_btactic_twofactorauth_admin.zimbraTwoFactorCodeLifetimeForEmail}
+                            {ref: "zimbraTwoFactorCodeLifetimeForEmail", type: _SUPER_LIFETIME_, txtBoxLabel: com_btactic_twofactorauth_admin.zimbraTwoFactorCodeLifetimeForEmail, msgName: com_btactic_twofactorauth_admin.zimbraTwoFactorCodeLifetimeForEmail},
+                            {type:_SEPARATOR_, colSpan:"*"},
+                            {label: null, type: _OUTPUT_, value: com_btactic_twofactorauth_admin.lbl_reset_account_2fa_data, colSpan:"1"}, {type: _DWT_BUTTON_, label: com_btactic_twofactorauth_admin.lbl_clear_2fa_data, autoPadding: false, onActivate: "com_btactic_twofactorauth_admin.clearData()"}
                         ]
                     }
                 ]
