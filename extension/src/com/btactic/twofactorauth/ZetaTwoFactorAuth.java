@@ -90,12 +90,18 @@ public class ZetaTwoFactorAuth extends TwoFactorAuth {
     }
 
     public ZetaTwoFactorAuth(Account account, String acctNamePassedIn) throws ServiceException {
+        this(account, acctNamePassedIn, true);
+    }
+
+    public ZetaTwoFactorAuth(Account account, String acctNamePassedIn, boolean loadCredentials) throws ServiceException {
         super(account, acctNamePassedIn);
         this.account = account;
         this.acctNamePassedIn = acctNamePassedIn;
-        disableTwoFactorAuthIfNecessary();
-        if (account.isFeatureTwoFactorAuthAvailable()) {
-            secret = loadSharedSecret();
+        if (loadCredentials) {
+            disableTwoFactorAuthIfNecessary();
+            if (account.isFeatureTwoFactorAuthAvailable()) {
+                secret = loadSharedSecret();
+            }
         }
     }
 
@@ -174,6 +180,11 @@ public class ZetaTwoFactorAuth extends TwoFactorAuth {
     public void clear2FAData() throws ServiceException {
         account.setTwoFactorAuthEnabled(false);
         delete2FACredentials();
+        for (String method : account.getTwoFactorAuthMethodEnabled()) {
+            account.removeTwoFactorAuthMethodEnabled(method);
+        }
+        account.unsetPrefPrimaryTwoFactorAuthMethod();
+        account.unsetTwoFactorCodeForEmail();
     }
 
     @Override
