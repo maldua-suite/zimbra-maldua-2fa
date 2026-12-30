@@ -96,6 +96,9 @@ public class ClearTwoFactorAuthData extends AdminDocumentHandler {
         Map<String, Object> attrs = new HashMap<String, Object>();
         attrs.put(Provisioning.A_zimbraTwoFactorAuthEnabled, ProvisioningConstants.FALSE);
         attrs.put(Provisioning.A_zimbraTwoFactorAuthSecret, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorAuthMethodEnabled, "");
+        attrs.put(Provisioning.A_zimbraPrefPrimaryTwoFactorAuthMethod, "");
+        attrs.put(Provisioning.A_zimbraTwoFactorCodeForEmail, "");
         attrs.put(Provisioning.A_zimbraTwoFactorAuthScratchCodes, "");
         attrs.put(Provisioning.A_zimbraAppSpecificPassword, "");
         attrs.put(Provisioning.A_zimbraTwoFactorAuthTrustedDevices, "");

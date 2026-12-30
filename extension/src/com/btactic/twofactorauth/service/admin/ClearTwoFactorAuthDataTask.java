@@ -59,7 +59,7 @@ public class ClearTwoFactorAuthDataTask {
     }
 
     public void clearAccount(Account account) throws ServiceException {
-        ZetaTwoFactorAuth manager = new ZetaTwoFactorAuth(account);
+        ZetaTwoFactorAuth manager = new ZetaTwoFactorAuth(account, account.getName(), false);
         manager.clearData();
     }
 
@@ -108,7 +108,7 @@ public class ClearTwoFactorAuthDataTask {
                         }
                         ZetaTwoFactorAuth manager;
                         try {
-                            manager = new ZetaTwoFactorAuth(acct);
+                            manager = new ZetaTwoFactorAuth(acct, acct.getName(), false);
                             manager.clearData();
                         } catch (ServiceException e1) {
                             ZimbraLog.account.error("cannot clear two-factor auth data for account " + acct.getId());
