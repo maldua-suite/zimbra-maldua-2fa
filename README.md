@@ -126,6 +126,19 @@ When disabling 2FA for an user you need to make sure to:
 
 Otherwise the user will be asked for the 2FA code when loging in if he has ever setup 2FA in the past.
 
+### Resetting an account's 2FA data
+
+In the account's 2FA tab, use **Clear Two Factor Authentication Data** to
+remove all enrolled methods, secrets, scratch codes, app-specific passwords
+and trusted devices. This is different from disabling one method. The reset
+does not change whether 2FA is available or required: if it remains required,
+the user must enroll again. To disable 2FA instead, also adjust the account's
+policy as described above. The equivalent admin SOAP command is:
+
+```
+zmsoap -z -t admin ClearTwoFactorAuthDataRequest / account="EMAIL_ADDRESS" @by="name"
+```
+
 ## CLI commands
 
 ### zetatotp
