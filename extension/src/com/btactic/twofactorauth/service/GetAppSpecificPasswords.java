@@ -30,15 +30,12 @@ import com.btactic.twofactorauth.app.ZetaAppSpecificPasswordData;
 import com.zimbra.soap.ZimbraSoapContext;
 import com.zimbra.soap.account.message.AppSpecificPasswordData;
 import com.zimbra.soap.account.message.GetAppSpecificPasswordsResponse;
-import com.zimbra.cs.service.account.AccountDocumentHandler;
 
-public class GetAppSpecificPasswords extends AccountDocumentHandler {
+public class GetAppSpecificPasswords extends TwoFactorAuthAccountDocumentHandler {
 
 	@Override
-	public Element handle(Element request, Map<String, Object> context) throws ServiceException {
-
-		ZimbraSoapContext zsc = getZimbraSoapContext(context);
-        Account account = getRequestedAccount(zsc);
+	protected Element handleForAccount(Element request, Map<String, Object> context,
+            ZimbraSoapContext zsc, Account account) throws ServiceException {
         GetAppSpecificPasswordsResponse response = new GetAppSpecificPasswordsResponse();
         ZetaAppSpecificPasswords appManager = new ZetaAppSpecificPasswords(account);
         Set<com.zimbra.cs.account.auth.twofactor.AppSpecificPasswordData> names = appManager.getPasswords();

@@ -33,14 +33,12 @@ import com.btactic.twofactorauth.trusteddevices.ZetaTrustedDevices;
 import com.zimbra.soap.SoapServlet;
 import com.zimbra.soap.ZimbraSoapContext;
 import com.zimbra.soap.account.message.RevokeTrustedDeviceResponse;
-import com.zimbra.cs.service.account.AccountDocumentHandler;
 
-public class RevokeTrustedDevice extends AccountDocumentHandler {
+public class RevokeTrustedDevice extends TwoFactorAuthAccountDocumentHandler {
 
     @Override
-    public Element handle(Element request, Map<String, Object> context) throws ServiceException {
-        ZimbraSoapContext zsc = getZimbraSoapContext(context);
-        Account account = getRequestedAccount(zsc);
+    protected Element handleForAccount(Element request, Map<String, Object> context,
+            ZimbraSoapContext zsc, Account account) throws ServiceException {
         RevokeTrustedDeviceResponse response = new RevokeTrustedDeviceResponse();
         ZetaTrustedDevices trustedDevicesManager = new ZetaTrustedDevices(account);
         ZetaTrustedDeviceToken token = ZetaTrustedDeviceToken.fromRequest(account, request, context);

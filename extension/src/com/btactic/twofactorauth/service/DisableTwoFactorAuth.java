@@ -30,12 +30,12 @@ import com.btactic.twofactorauth.ZetaTwoFactorAuth;
 import com.btactic.twofactorauth.app.ZetaAppSpecificPasswords;
 import com.zimbra.soap.account.message.DisableTwoFactorAuthResponse;
 import com.zimbra.soap.ZimbraSoapContext;
-import com.zimbra.cs.service.account.AccountDocumentHandler;
 
-public class DisableTwoFactorAuth extends AccountDocumentHandler {
+public class DisableTwoFactorAuth extends TwoFactorAuthAccountDocumentHandler {
 
     @Override
-    public Element handle(Element request, Map<String, Object> context) throws ServiceException {
+    protected Element handleForAccount(Element request, Map<String, Object> context,
+            ZimbraSoapContext zsc, Account account) throws ServiceException {
 
         Element methodEl = request.getOptionalElement(AccountConstants.E_METHOD);
         String method = null;
@@ -44,20 +44,18 @@ public class DisableTwoFactorAuth extends AccountDocumentHandler {
         }
 
         if (method.equals(AccountConstants.E_TWO_FACTOR_METHOD_APP)) {
-            return handleTwoFactorDisable(request, context);
+            return handleTwoFactorDisable(zsc, account);
         } else if (method.equals(AccountConstants.E_TWO_FACTOR_METHOD_EMAIL)) {
-            return handleEmailDisable(request, context);
+            return handleEmailDisable(zsc, account);
         }
 
         throw AuthFailedServiceException.AUTH_FAILED("Unsupported 2FA method");
 
     }
 
-    private Element handleEmailDisable(Element request, Map<String, Object> context)
+    private Element handleEmailDisable(ZimbraSoapContext zsc, Account account)
             throws ServiceException {
 
-        ZimbraSoapContext zsc = AccountDocumentHandler.getZimbraSoapContext(context);
-        Account account = AccountDocumentHandler.getRequestedAccount(zsc);
         ZetaTwoFactorAuth manager = new ZetaTwoFactorAuth(account);
         DisableTwoFactorAuthResponse response = new DisableTwoFactorAuthResponse();
         manager.disableTwoFactorAuthEmail();
@@ -65,11 +63,9 @@ public class DisableTwoFactorAuth extends AccountDocumentHandler {
 
     }
 
-    private Element handleTwoFactorDisable(Element request, Map<String, Object> context)
+    private Element handleTwoFactorDisable(ZimbraSoapContext zsc, Account account)
             throws ServiceException {
 
-        ZimbraSoapContext zsc = AccountDocumentHandler.getZimbraSoapContext(context);
-        Account account = AccountDocumentHandler.getRequestedAccount(zsc);
         ZetaTwoFactorAuth manager = new ZetaTwoFactorAuth(account);
         DisableTwoFactorAuthResponse response = new DisableTwoFactorAuthResponse();
         manager.disableTwoFactorAuthApp(true);

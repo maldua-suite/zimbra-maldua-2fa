@@ -31,14 +31,12 @@ import com.btactic.twofactorauth.trusteddevices.ZetaTrustedDeviceToken;
 import com.btactic.twofactorauth.ZetaTwoFactorAuth;
 import com.zimbra.soap.ZimbraSoapContext;
 import com.zimbra.soap.account.message.GetTrustedDevicesResponse;
-import com.zimbra.cs.service.account.AccountDocumentHandler;
 
-public class GetTrustedDevices extends AccountDocumentHandler {
+public class GetTrustedDevices extends TwoFactorAuthAccountDocumentHandler {
 
     @Override
-    public Element handle(Element request, Map<String, Object> context) throws ServiceException {
-        ZimbraSoapContext zsc = getZimbraSoapContext(context);
-        Account account = getRequestedAccount(zsc);
+    protected Element handleForAccount(Element request, Map<String, Object> context,
+            ZimbraSoapContext zsc, Account account) throws ServiceException {
         GetTrustedDevicesResponse response = new GetTrustedDevicesResponse();
         ZetaTwoFactorAuth manager = new ZetaTwoFactorAuth(account);
         if (!manager.twoFactorAuthEnabled()) {

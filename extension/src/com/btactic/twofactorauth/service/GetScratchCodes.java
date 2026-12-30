@@ -28,14 +28,12 @@ import com.zimbra.cs.account.Account;
 import com.btactic.twofactorauth.ZetaScratchCodes;
 import com.zimbra.soap.ZimbraSoapContext;
 import com.zimbra.soap.account.message.GetScratchCodesResponse;
-import com.zimbra.cs.service.account.AccountDocumentHandler;
 
-public class GetScratchCodes extends AccountDocumentHandler {
+public class GetScratchCodes extends TwoFactorAuthAccountDocumentHandler {
 
     @Override
-    public Element handle(Element request, Map<String, Object> context) throws ServiceException {
-        ZimbraSoapContext zsc = getZimbraSoapContext(context);
-        Account account = getRequestedAccount(zsc);
+    protected Element handleForAccount(Element request, Map<String, Object> context,
+            ZimbraSoapContext zsc, Account account) throws ServiceException {
         ZetaScratchCodes scratchCodesManager = new ZetaScratchCodes(account);
         if (!scratchCodesManager.twoFactorAuthEnabled()) {
             throw ServiceException.FAILURE("two-factor authentication is not enabled", null);
